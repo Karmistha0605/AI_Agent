@@ -1,0 +1,38 @@
+import asyncio
+from google.adk import Agent
+from google.adk.tools import FunctionTool
+
+@FunctionTool
+def greet_user(name: str, times: int = 1) -> dict:
+    """Greet the user multiple times.
+
+    Args:
+        name: The user's name.
+        times: How many times to repeat the greeting (default 1).
+
+    Returns:
+        A dictionary with the greeting message.
+    """
+    message = f"Hello, {name}! " * times
+    return {"greeting": message.strip()}
+
+custom_agent = Agent(
+    model="gemini-2.0-flash",
+    name="custom_agent",
+    instruction="""You are a friendly assistant. Use your tool to greet users the number of times they ask.""",
+    tools=[greet_user]
+)
+
+async def main():
+    test_queries = [
+        "Greet Karmi",
+        "Greet Nitik 3 times"
+    ]
+
+    for query in test_queries:
+        response = await custom_agent.run(query)
+        print(f"Query: {query}")
+        print(f"Response: {response}\n")
+
+if __name__ == "__main__":
+    asyncio.run(main())
